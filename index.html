@@ -2,14 +2,14 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-  <title>MINIVE BATTLE · 云端大乱斗</title>
+  <title>MINIVE PARTY · 迷你派对乐园</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><text y='34' font-size='36'>⭐</text></svg>">
-  <script type="module" crossorigin src="./assets/index-HeM23zM5.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-GaHnBwca.css">
+  <script type="module" crossorigin src="./assets/index-DGG-sB3W.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-imC5fHDt.css">
 </head>
 <body>
 <canvas id="sky"></canvas><div id="rays" hidden></div><canvas id="game"></canvas>
-<div id="home">
+<div id="home" hidden>
   <div id="brand">
     <svg viewBox="0 0 820 160" aria-label="MINIVE BATTLE">
       <defs>
@@ -17,7 +17,7 @@
         <linearGradient id="honey" x2="0" y2="1"><stop offset=".25" stop-color="#fff683"/><stop offset=".9" stop-color="#ffb42e"/></linearGradient>
         <g id="word" font-size="108" font-family="Lilita One" stroke-linejoin="round" transform="translate(65 111) skewX(-8)">
           <text textLength="326" lengthAdjust="spacingAndGlyphs">MINIVE</text>
-          <text x="344" textLength="349" lengthAdjust="spacingAndGlyphs">BATTLE</text>
+          <text x="344" textLength="349" lengthAdjust="spacingAndGlyphs">PARTY</text>
         </g>
         <path id="star" d="M0 -27 L9 -10 27 -7 14 6 17 25 0 16 -17 25 -14 6 -27 -7 -9 -10Z" stroke-linejoin="round"/>
       </defs>
@@ -28,7 +28,7 @@
         <use href="#word" stroke="#294f98" stroke-width="6" y="3"/>
         <g font-size="108" font-family="Lilita One" transform="translate(65 111) skewX(-8)">
           <text textLength="326" lengthAdjust="spacingAndGlyphs" fill="url(#milky)">MINIVE</text>
-          <text x="344" textLength="349" lengthAdjust="spacingAndGlyphs" fill="url(#honey)">BATTLE</text>
+          <text x="344" textLength="349" lengthAdjust="spacingAndGlyphs" fill="url(#honey)">PARTY</text>
         </g>
         <g stroke="white" stroke-width="8" fill="#ffcd41">
           <use href="#star" transform="translate(39 47) rotate(-17) scale(.9)"/>
@@ -41,13 +41,27 @@
   <div id="choices"></div>
   <div id="difficulty" class="white" role="group" aria-label="AI 难度"><strong>AI 难度</strong></div>
   <button id="play" class="gold" disabled>加载中</button>
-  <div id="touchHint">左手摇杆移动 · 右手按住蓄力，松开冲撞</div>
-  <div id="legend"><span><kbd>WASD</kbd>移动</span><span><kbd>空格</kbd>跳跃</span><span><kbd>鼠标左键</kbd>按住蓄力，松开冲撞</span><span><kbd>Shift</kbd>闪避</span><span><kbd>R</kbd>重开</span></div>
+  <div id="touchHint">所有游戏共用角色和难度</div>
+  <div id="legend">选择喜欢的伙伴和 AI 难度，全部游戏通用</div>
 </div>
-<button id="help" class="corner white" aria-label="玩法说明"></button>
-<div id="top"><button id="audio" class="white"></button><button id="full" class="white" title="全屏"></button><button id="pause" class="white" hidden title="暂停 (Esc)"></button></div>
+<button hidden id="help" class="corner white" aria-label="玩法说明"></button>
+<div id="splash"><b>MINIVE <em>PARTY</em></b><i><u></u></i><span>正在准备乐园</span></div>
+<div id="curtain" hidden></div>
+<section id="parkHud" hidden>
+ <div id="logo"></div>
+ <button class="white" id="closet" title="选择角色与难度"></button>
+ <div id="parkMarker">YOU</div><div id="heart" hidden>♥</div>
+ <div id="walkHelp" class="white"><span><kbd>WASD</kbd> 移动</span><span><kbd>空格</kbd> 跳跃</span><span>拖动转向</span><span><kbd>E</kbd> 进入</span></div>
+ <button id="near" hidden></button>
+ <button id="quick" class="gold"></button>
+</section>
+<section id="picker" hidden>
+ <div id="directory"><header><h2>游戏乐园</h2><button class="white" id="closeList" aria-label="关闭">×</button></header>
+ <div id="entries"></div><footer>靠近建筑也能进入游戏</footer></div>
+</section>
+<div id="top"><button class="white" id="north" title="回到中央广场" aria-label="回到中央广场" hidden></button><button id="audio" class="white"></button><button id="full" class="white" title="全屏"></button><button id="pause" class="white" hidden title="暂停 (Esc)"></button></div>
 <div id="hud" hidden>
-  <div id="count" class="white"></div>
+  <div id="rival" hidden></div><div id="gameName" hidden></div><div id="count" class="white"></div>
   <div id="clock"><b></b><span></span></div>
   <div id="marker">YOU</div><div id="notice"></div>
   <div id="powers" class="white">
@@ -102,15 +116,15 @@
   <div class="prize-bottom">
     <div class="stats">
       <div>我的排名<strong id="rankStat"></strong></div>
-      <div>击飞对手<strong id="koStat"></strong></div>
+      <div><span id="statLabel">击飞对手</span><strong id="koStat"></strong></div>
       <div>对战时长<strong id="timeStat"></strong></div>
       <div>AI 难度<strong id="levelStat"></strong></div>
     </div>
     <div class="again">
-      <button class="white" id="reselect">重新选角</button>
+      <button class="white" id="reselect">返回乐园</button>
       <button class="gold" id="rematch"><svg viewBox="0 0 24 24"><path d="M4 9a9 9 0 1 1 1 9M4 3v7h7"/></svg>再来一局</button>
     </div>
   </div>
-</section>
+</section>
 </body>
 </html>
